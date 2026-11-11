@@ -2,6 +2,7 @@ import { JournalRow } from "@/components/JournalRow";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { JournalFormState } from "@/data/JournalFormState";
+import type { JournalEntry } from "@/data/JournalEntry"
 import { useJournalForm, type FormRow } from "@/hooks/useJournalForm";
 import { useJournalValidation } from "@/hooks/useJournalValidation";
 import { useJournalStore } from "@/store/useJournalStore";
@@ -23,6 +24,8 @@ import {
 import { useNavigate, useParams } from "react-router-dom"
 import { useEffect } from "react";
 import { focusNext } from "@/utils/focusNext";
+
+const EMPTY_ENTRIES: JournalEntry[] = []
 
 export const JournalEdit=() => {
      const {
@@ -63,19 +66,10 @@ const { id } = useParams()
     totalCredit,
   })
 
-
-if (!id) {
-  toast.error("仕訳IDを取得できませんでした", {
-        className: "!bg-red-500 !text-white",
-      })
-      return null
-}
-
-
 const journalId = Number(id)
 // IDを取得し反映
 const journalEntries = useJournalStore(
-  (state) => state.journalEntriesByYear[fiscalYear] ?? []
+  (state) => state.journalEntriesByYear[fiscalYear] ?? EMPTY_ENTRIES
 )
 
 const entry = journalEntries.find(
@@ -111,6 +105,16 @@ useEffect(() => {
   setRows(formRows)
 }, [entry])
 
+// 削除処理
+const deleteEntry = useJournalStore((state) => state.deleteEntry);
+
+if (!id) {
+  toast.error("仕訳IDを取得できませんでした", {
+        className: "!bg-red-500 !text-white",
+      })
+      return null
+}
+
 if (!entry) {
   return <p className=" font-bold tracking-tight text-muted-foreground">指定された仕訳Noが見つかりませんでした。</p>;}
 
@@ -138,9 +142,6 @@ navigate(-1)
 
 }
 
-// 削除処理
-const deleteEntry = useJournalStore((state) => state.deleteEntry);
-
 const handleDelete = (id: number) => {
   deleteEntry(fiscalYear, id);
   navigate("/journal/list")
@@ -150,6 +151,16 @@ const handleDelete = (id: number) => {
 const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
   const target = e.target as HTMLElement
   if (!target.closest("[data-journal-form]")) return
+  
+   // 金額欄（type="number"）の ↑↓ による増減を止める
+  if (
+    (e.key === "ArrowUp" || e.key === "ArrowDown") &&
+    target instanceof HTMLInputElement &&
+    target.type === "number"
+  ) {
+    e.preventDefault()
+    return
+  }
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     e.preventDefault()
@@ -181,9 +192,6 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
   <Label>消費税額</Label>
 </div>
 
-{!entry
- &&<p>仕訳が見つかりません。</p>}
-
   <div data-journal-form onKeyDown={handleKeyDown}>
 
   {rows.map((row, index) => (
@@ -204,10 +212,8 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
 
 <div className="mt-3 flex max-w-5xl items-center justify-between">
   <AlertDialog>
-  <AlertDialogTrigger >
-    <Button variant="destructive" className={"cursor-pointer "}>
+  <AlertDialogTrigger render={<Button variant="destructive" className="cursor-pointer" />}>
       削除
-    </Button>
   </AlertDialogTrigger>
 
   <AlertDialogContent>

@@ -5,9 +5,6 @@ import { AmountInput } from "./AmountInput"
 import { Input } from "./ui/input"
 import type { JournalFormState } from "@/data/JournalFormState"
 
-
-
-
 type JournalRowProps = {
   isFirstRow: boolean
   index: number
@@ -80,7 +77,7 @@ export const JournalRow = ({ isFirstRow, row, onUpdate, formState , id }: Journa
        value={row.creditSubAccount} 
        onChange={(e) => onUpdate({ creditSubAccount: e.target.value })}/>
       <AmountInput className="rounded-none" readOnly/>
-      <Input className="col-span-2 rounded-none"/>
+      <Input readOnly className="col-span-2 rounded-none"/>
       </div>
 
       
