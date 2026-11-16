@@ -2,12 +2,12 @@ import { JournalRow } from "@/components/JournalRow";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { JournalFormState } from "@/data/JournalFormState";
-import { useJournalForm } from "@/hooks/useJournalForm";
+import { useJournalForm, createEmptyRows } from "@/hooks/useJournalForm";
 import { useJournalValidation } from "@/hooks/useJournalValidation";
 import { useJournalStore } from "@/store/useJournalStore";
 import { useYearStore } from "@/store/useYearStore";
 import { buildJournalEntry } from "@/utils/buildJournalEntry";
-import { focusNext } from "@/utils/focusNext";
+import { handleJournalKeyDown } from "@/utils/handleJournalKeyDown";
 import { toast } from "sonner"
 
 export const Journal=() => { 
@@ -49,43 +49,9 @@ const handleClickSave = () => {
 
 setDate(undefined)
   setDateError(false)
-  setRows(
-    Array.from({ length: 5 }, () => ({
-      debitAccount: null,
-      debitSubAccount: "",
-      debitAmount: 0,
-      creditAccount: null,
-      creditSubAccount: "",
-      creditAmount: 0,
-    }))
-  )
+  setRows(createEmptyRows())
   setDescription("")
   
-}
-
-const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-  const target = e.target as HTMLElement
-  if (!target.closest("[data-journal-form]")) return
-    // 金額欄（type="number"）の ↑↓ による増減を止める
-  if (
-    (e.key === "ArrowUp" || e.key === "ArrowDown") &&
-    target instanceof HTMLInputElement &&
-    target.type === "number"
-  ) {
-    e.preventDefault()
-    return
-  }
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-    e.preventDefault()
-    handleClickSave()
-    return
-  }
-
-  if (e.key !== "Enter" || e.nativeEvent.isComposing) return
-
-  e.preventDefault()
-  focusNext(target)
 }
 
     return(
@@ -106,7 +72,7 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
 </div>
 
 
-  <div data-journal-form onKeyDown={handleKeyDown}>
+  <div data-journal-form onKeyDown={(e) => handleJournalKeyDown(e, handleClickSave)}>
     {rows.map((row, index) => (
       <JournalRow
         key={index}

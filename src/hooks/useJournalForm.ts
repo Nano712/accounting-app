@@ -19,15 +19,20 @@ const emptyRow: FormRow = {
   creditAmount: 0,
 }
 
-const ROW_COUNT = 5
+export const ROW_COUNT = 5
+
+// 空の行を1つ作る
+export const createEmptyRow = (): FormRow => ({ ...emptyRow })
+
+// 空の行を、決まった行数ぶん作る
+export const createEmptyRows = (): FormRow[] =>
+  Array.from({ length: ROW_COUNT }, createEmptyRow)
 
 export function useJournalForm() {
   const [date, setDate] = useState<Date | undefined>(undefined)
   const [dateError, setDateError] = useState(false)
   const [description, setDescription] = useState("")
-  const [rows, setRows] = useState<FormRow[]>(
-    Array.from({ length: ROW_COUNT }, () => ({ ...emptyRow }))
-  )
+  const [rows, setRows] = useState<FormRow[]>(createEmptyRows)
 // 
   const updateRow = (
     index: number,
