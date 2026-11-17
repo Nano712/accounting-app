@@ -1,6 +1,6 @@
 import { JournalRow } from "@/components/JournalRow";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { JournalHeader } from "@/components/JournalHeader";
 import type { JournalFormState } from "@/data/JournalFormState";
 import type { JournalEntry } from "@/data/JournalEntry"
 import { useJournalForm, createEmptyRow, ROW_COUNT, type FormRow } from "@/hooks/useJournalForm";
@@ -141,20 +141,7 @@ const handleDelete = (id: number) => {
 
     return(
         <>
-        <div className="grid grid-cols-7 gap-2  mt-3 p-2  bg-gray-300 max-w-5xl" >
-  <Label>日付</Label>
-  <Label>借方科目</Label>
-  <Label>借方金額</Label>
-  <Label>貸方科目</Label>
-  <Label>貸方金額</Label>
-  <Label className="col-span-2" >摘要</Label>
-
-  <Label>仕訳No.</Label>
-  <Label>借方補助</Label>
-  <Label>消費税額</Label>
-  <Label>貸方補助</Label>
-  <Label>消費税額</Label>
-</div>
+        <JournalHeader />
 
   <div data-journal-form onKeyDown={(e) => handleJournalKeyDown(e, handleClickSave)}>
 
