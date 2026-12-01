@@ -1,6 +1,11 @@
-import type { useJournalForm } from "@/hooks/useJournalForm";
+import type { useJournalForm } from "@/hooks/useJournalForm"
 
 export type JournalFormState = Pick<
   ReturnType<typeof useJournalForm>,
-  "date" | "setDate" | "dateError" | "setDateError" | "description" | "setDescription"
+  | "date"
+  | "setDate"
+  | "dateError"
+  | "setDateError"
+  | "description"
+  | "setDescription"
 >

@@ -1,16 +1,11 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
+} from "@/components/ui/chart"
 
 const chartConfig = {
   revenue: {
@@ -21,13 +16,13 @@ const chartConfig = {
     label: "費用",
     color: "var(--chart-2)",
   },
-} satisfies ChartConfig;
+} satisfies ChartConfig
 
 const chartData = [
   { month: "4月", revenue: 300000, expense: 200000 },
   { month: "5月", revenue: 400000, expense: 250000 },
   { month: "6月", revenue: 350000, expense: 180000 },
-];
+]
 
 export function RevenueExpenseChart() {
   return (
@@ -40,5 +35,5 @@ export function RevenueExpenseChart() {
         <Bar dataKey="expense" fill="var(--color-expense)" radius={4} />
       </BarChart>
     </ChartContainer>
-  );
+  )
 }

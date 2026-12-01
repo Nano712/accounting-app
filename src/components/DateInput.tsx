@@ -12,16 +12,19 @@ type DateInputProps = {
   onErrorChange: (error: boolean) => void
 }
 
-
-export function DateInput({ value, onValueChange, isError, onErrorChange, }: DateInputProps) {
+export function DateInput({
+  value,
+  onValueChange,
+  isError,
+  onErrorChange,
+}: DateInputProps) {
   const [inputValue, setInputValue] = useState(
-    value ? format(value, "MM/dd") : ""
+    value ? format(value, "MM/dd") : "",
   )
 
-  const fiscalYear = useYearStore((state) => state.fiscalYear);
-  const startMonth = useYearStore((state) => state.startMonth);
+  const fiscalYear = useYearStore((state) => state.fiscalYear)
+  const startMonth = useYearStore((state) => state.startMonth)
   const isTypingRef = useRef(false)
-
 
   // 日付の10の位の入力に必要
   useEffect(() => {

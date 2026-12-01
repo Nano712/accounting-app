@@ -62,8 +62,8 @@ export function AccountCombobox({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-  if (e.key === "Enter" ) e.stopPropagation()
-}
+    if (e.key === "Enter") e.stopPropagation()
+  }
 
   return (
     <div className="@container h-8 w-full min-w-0">
@@ -74,7 +74,10 @@ export function AccountCombobox({
         variant="outline"
         onClick={handleClick}
         title={selected ? `${selected.code} - ${selected.name}` : undefined}
-        className={cn(" w-full  justify-start cursor-pointer rounded-md", className)}
+        className={cn(
+          " w-full  justify-start cursor-pointer rounded-md",
+          className,
+        )}
       >
         {selected ? (
           <>

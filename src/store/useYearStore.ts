@@ -7,10 +7,15 @@ type FiscalYear = {
   setFiscalYear: (fiscalYear: number) => void
   setStartMonth: (startMonth: number) => void
   addYear: (year: number) => void
-  restoreSettings: (fiscalYear: number, startMonth: number, years: number[]) => void
+  restoreSettings: (
+    fiscalYear: number,
+    startMonth: number,
+    years: number[],
+  ) => void
 }
 
-const sortUnique = (years: number[]) => [...new Set(years)].sort((a, b) => a - b)
+const sortUnique = (years: number[]) =>
+  [...new Set(years)].sort((a, b) => a - b)
 
 const loadYears = (fiscalYear: number): number[] => {
   try {

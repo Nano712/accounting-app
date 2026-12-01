@@ -24,7 +24,7 @@ type LedgerRow = {
 
 const toLedgerRow = (
   entry: JournalEntry,
-  accountCode: string
+  accountCode: string,
 ): LedgerRow | null => {
   const isMine = (line: JournalLine) => line.account?.code === accountCode
   const isFilled = (line: JournalLine) => line.account !== null
@@ -36,13 +36,14 @@ const toLedgerRow = (
 
   const side = myDebit.length > 0 ? "debit" : "credit"
   const myLines = side === "debit" ? myDebit : myCredit
-  const counterLines = (side === "debit" ? entry.creditLines : entry.debitLines)
-    .filter(isFilled)
+  const counterLines = (
+    side === "debit" ? entry.creditLines : entry.debitLines
+  ).filter(isFilled)
 
   const amount = myLines.reduce((sum, line) => sum + line.amount, 0)
 
   const names = [...new Set(counterLines.map((line) => line.account!.name))]
-  const counterAccount = names.length > 1 ? "諸口" : names[0] ?? ""
+  const counterAccount = names.length > 1 ? "諸口" : (names[0] ?? "")
 
   return { side, amount, counterAccount }
 }
@@ -54,30 +55,30 @@ export const Ledger = () => {
   const fiscalYear = useYearStore((state) => state.fiscalYear)
   const startMonth = useYearStore((state) => state.startMonth)
   const journalEntriesByYear = useJournalStore(
-    (state) => state.journalEntriesByYear
+    (state) => state.journalEntriesByYear,
   )
   const journalEntries = journalEntriesByYear[fiscalYear] ?? []
 
   const filteredEntries = filterEntriesByMonth(
     journalEntries,
-    selectedMonth
+    selectedMonth,
   ).toSorted((a, b) => a.date.getTime() - b.date.getTime())
 
   const ledgerRows = accountTitle
     ? filteredEntries.flatMap((entry) => {
-      const row = toLedgerRow(entry, accountTitle.code)
-      return row ? [{ entry, row }] : []
-    })
+        const row = toLedgerRow(entry, accountTitle.code)
+        return row ? [{ entry, row }] : []
+      })
     : []
 
   const openingBalance =
     accountTitle && selectedMonth !== null
       ? getBalanceBefore(
-        journalEntries,
-        accountTitle.code,
-        selectedMonth,
-        startMonth
-      )
+          journalEntries,
+          accountTitle.code,
+          selectedMonth,
+          startMonth,
+        )
       : 0
 
   const isDebitNormal =
@@ -95,13 +96,13 @@ export const Ledger = () => {
     return acc
   }, [])
 
-
-
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="w-48">
-          <span className="mb-1 block text-xs text-muted-foreground">勘定科目</span>
+          <span className="mb-1 block text-xs text-muted-foreground">
+            勘定科目
+          </span>
           <AccountCombobox
             value={accountTitle?.code}
             onValueChange={setAccountTitle}
@@ -118,7 +119,7 @@ export const Ledger = () => {
 
       <div className="@container max-h-[70dvh] overflow-auto rounded-md border max-w-5xl">
         <Table className="table-fixed w-full ">
-          <TableHeader >
+          <TableHeader>
             <TableRow className="bg-gray-300 hover:bg-gray-300">
               <TableHead className="w-12 text-center">日付</TableHead>
               <TableHead className="hidden w-16 text-center lg:table-cell">
@@ -137,19 +138,21 @@ export const Ledger = () => {
           </TableHeader>
 
           <TableBody>
-            {accountTitle !== null && selectedMonth !== null && selectedMonth !== startMonth && (
-              <TableRow>
-                <TableCell className="text-center"></TableCell>
-                <TableCell className="hidden lg:table-cell" />
-                <TableCell className="hidden @lg:table-cell" >繰越</TableCell>
-                <TableCell />
-                <TableCell />
-                <TableCell className="text-right">
-                  {openingBalance.toLocaleString("ja-JP")}
-                </TableCell>
-                <TableCell className="hidden md:table-cell" />
-              </TableRow>
-            )}
+            {accountTitle !== null &&
+              selectedMonth !== null &&
+              selectedMonth !== startMonth && (
+                <TableRow>
+                  <TableCell className="text-center"></TableCell>
+                  <TableCell className="hidden lg:table-cell" />
+                  <TableCell className="hidden @lg:table-cell">繰越</TableCell>
+                  <TableCell />
+                  <TableCell />
+                  <TableCell className="text-right">
+                    {openingBalance.toLocaleString("ja-JP")}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell" />
+                </TableRow>
+              )}
 
             {ledgerRows.map(({ entry, row }, index) => (
               <TableRow key={entry.id}>
@@ -166,10 +169,14 @@ export const Ledger = () => {
                   {entry.isCarryOver ? "前期繰越" : row.counterAccount}
                 </TableCell>
                 <TableCell className="text-right">
-                  {row.side === "debit" ? row.amount.toLocaleString("ja-JP") : ""}
+                  {row.side === "debit"
+                    ? row.amount.toLocaleString("ja-JP")
+                    : ""}
                 </TableCell>
                 <TableCell className="text-right">
-                  {row.side === "credit" ? row.amount.toLocaleString("ja-JP") : ""}
+                  {row.side === "credit"
+                    ? row.amount.toLocaleString("ja-JP")
+                    : ""}
                 </TableCell>
                 <TableCell className="text-right">
                   {balances[index].toLocaleString("ja-JP")}

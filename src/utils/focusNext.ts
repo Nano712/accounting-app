@@ -1,4 +1,5 @@
-const FOCUSABLE = "input:not([readonly]):not([disabled]), button:not([disabled])"
+const FOCUSABLE =
+  "input:not([readonly]):not([disabled]), button:not([disabled])"
 
 export const focusNext = (from: HTMLElement) => {
   const form = from.closest<HTMLElement>("[data-journal-form]")

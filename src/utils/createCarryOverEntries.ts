@@ -20,8 +20,16 @@ export const createCarryOverEntries = (
     }))
     .filter(({ balance }) => balance !== 0)
     .map(({ account, balance }) => {
-      const accountLine: JournalLine = { account: account, subAccount: "", amount: balance }
-      const capitalLine: JournalLine = { account: capital, subAccount: "", amount: balance }
+      const accountLine: JournalLine = {
+        account: account,
+        subAccount: "",
+        amount: balance,
+      }
+      const capitalLine: JournalLine = {
+        account: capital,
+        subAccount: "",
+        amount: balance,
+      }
       const isAsset = account.category === "asset"
 
       return {

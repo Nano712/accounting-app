@@ -1,4 +1,4 @@
-import type { JournalEntry } from "@/data/JournalEntry";
+import type { JournalEntry } from "@/data/JournalEntry"
 
 export const sumByCategory = (
   entries: JournalEntry[],
@@ -12,4 +12,4 @@ export const sumByCategory = (
         .filter((line) => line.account?.category === category)
         .reduce((s, line) => s + line.amount, 0),
     0,
-  );
+  )

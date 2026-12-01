@@ -1,6 +1,10 @@
 import { Button } from "@/components/ui/button"
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select"
 import { useYearStore } from "@/store/useYearStore"
 
@@ -11,9 +15,15 @@ type MonthFilterProps = {
 
 const ALL = "all"
 
-export const MonthFilter = ({ selectedMonth, onMonthChange }: MonthFilterProps) => {
+export const MonthFilter = ({
+  selectedMonth,
+  onMonthChange,
+}: MonthFilterProps) => {
   const startMonth = useYearStore((state) => state.startMonth)
-  const months = Array.from({ length: 12 }, (_, i) => ((startMonth - 1 + i) % 12) + 1)
+  const months = Array.from(
+    { length: 12 },
+    (_, i) => ((startMonth - 1 + i) % 12) + 1,
+  )
 
   return (
     <div className="@container w-full min-w-0">
@@ -40,7 +50,9 @@ export const MonthFilter = ({ selectedMonth, onMonthChange }: MonthFilterProps) 
           variant="outline"
           onClick={() => onMonthChange(null)}
           className={`h-8 cursor-pointer ${
-            selectedMonth === null ? "bg-blue-500 text-white hover:bg-blue-600 hover:text-white" : ""
+            selectedMonth === null
+              ? "bg-blue-500 text-white hover:bg-blue-600 hover:text-white"
+              : ""
           }`}
         >
           全期間

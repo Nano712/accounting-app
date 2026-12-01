@@ -17,7 +17,7 @@ export const buildJournalEntry = ({
       row.debitAccount ||
       row.debitAmount !== 0 ||
       row.creditAccount ||
-      row.creditAmount !== 0
+      row.creditAmount !== 0,
   )
 
   const debitLines: JournalLine[] = validRows.map((row) => ({

@@ -32,26 +32,26 @@ const navItems = [
 export const Layout = () => {
   const location = useLocation()
 
-  const fiscalYear = useYearStore((state)=>state.fiscalYear);
-  const setFiscalYear = useYearStore((state)=>state.setFiscalYear);
-  const startMonth = useYearStore((state)=>state.startMonth);
-  const years = useYearStore((state) => state.years);
+  const fiscalYear = useYearStore((state) => state.fiscalYear)
+  const setFiscalYear = useYearStore((state) => state.setFiscalYear)
+  const startMonth = useYearStore((state) => state.startMonth)
+  const years = useYearStore((state) => state.years)
 
   const endYear = startMonth === 1 ? fiscalYear : fiscalYear + 1
-const endMonth = startMonth === 1 ? 12 : startMonth - 1
-
-
+  const endMonth = startMonth === 1 ? 12 : startMonth - 1
 
   return (
-
     <SidebarProvider>
       <Sidebar>
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.to}>
-                <SidebarMenuButton render={<NavLink to={item.to} />} isActive={location.pathname === item.to} >
-                {item.label}
+                <SidebarMenuButton
+                  render={<NavLink to={item.to} />}
+                  isActive={location.pathname === item.to}
+                >
+                  {item.label}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -61,32 +61,36 @@ const endMonth = startMonth === 1 ? 12 : startMonth - 1
 
       <SidebarInset>
         <header className="flex items-center gap-4 border-b p-2">
-          <SidebarTrigger className="cursor-pointer"/>
-          
+          <SidebarTrigger className="cursor-pointer" />
 
-<Select value={String(fiscalYear)} onValueChange={(value) => setFiscalYear(Number(value))}>
-  <SelectTrigger className="w-28 cursor-pointer">
-    <SelectValue>{fiscalYear}年度</SelectValue>
-  </SelectTrigger>
-  <SelectContent>
-    {years.map((year) => (
-      <SelectItem key={year} value={String(year)} className={"cursor-pointer"}>
-        {year}年度
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
-<div  className="@container w-full min-w-0 flex-1">
-  <span className="hidden @[300px]:inline">
-    会計期間：{fiscalYear}年{startMonth}月 ～ {endYear}年{endMonth}月
-  </span>
-  <span className="@[300px]:hidden text-sm">
-    {fiscalYear}/{String(startMonth).padStart(2, "0")} ～ {endYear}/{String(endMonth).padStart(2, "0")}
-  </span>
-</div>
-
-
-
+          <Select
+            value={String(fiscalYear)}
+            onValueChange={(value) => setFiscalYear(Number(value))}
+          >
+            <SelectTrigger className="w-28 cursor-pointer">
+              <SelectValue>{fiscalYear}年度</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {years.map((year) => (
+                <SelectItem
+                  key={year}
+                  value={String(year)}
+                  className={"cursor-pointer"}
+                >
+                  {year}年度
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="@container w-full min-w-0 flex-1">
+            <span className="hidden @[300px]:inline">
+              会計期間：{fiscalYear}年{startMonth}月 ～ {endYear}年{endMonth}月
+            </span>
+            <span className="@[300px]:hidden text-sm">
+              {fiscalYear}/{String(startMonth).padStart(2, "0")} ～ {endYear}/
+              {String(endMonth).padStart(2, "0")}
+            </span>
+          </div>
         </header>
         <main className="p-4">
           <Outlet />

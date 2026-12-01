@@ -7,12 +7,13 @@ type JournalStore = {
   updateEntry: (year: number, id: number, updatedEntry: JournalEntry) => void
   deleteEntry: (year: number, id: number) => void
   replaceAllEntries: (entries: Record<number, JournalEntry[]>) => void
-  replaceCarryOverEntries: (year: number, entries: Omit<JournalEntry, "id">[]) => void
+  replaceCarryOverEntries: (
+    year: number,
+    entries: Omit<JournalEntry, "id">[],
+  ) => void
 }
 
-
 const STORAGE_KEY = "journalEntriesByYear"
-
 
 const isValidEntry = (e: unknown): e is JournalEntry => {
   if (typeof e !== "object" || e === null) return false
@@ -34,11 +35,14 @@ const loadFromStorage = (): Record<number, JournalEntry[]> => {
       if (!Array.isArray(raw[year])) continue
       result[Number(year)] = raw[year]
         .filter(isValidEntry)
-        .map((entry: JournalEntry) => ({ ...entry, date: new Date(entry.date) }))
+        .map((entry: JournalEntry) => ({
+          ...entry,
+          date: new Date(entry.date),
+        }))
     }
     return result
   } catch {
-    return {}  
+    return {}
   }
 }
 
@@ -48,20 +52,19 @@ const saveAndReturn = (newData: Record<number, JournalEntry[]>) => {
 }
 
 export const useJournalStore = create<JournalStore>((set) => ({
-  replaceAllEntries: (entries) =>
-  set(() => saveAndReturn(entries)),
-  
+  replaceAllEntries: (entries) => set(() => saveAndReturn(entries)),
+
   journalEntriesByYear: loadFromStorage(),
-// 保存処理
+  // 保存処理
   addEntry: (year, entry) =>
     set((state) => {
       const yearEntries = state.journalEntriesByYear[year] ?? []
       const newId = Math.max(0, ...yearEntries.map((entry) => entry.id)) + 1
-      
+
       const newEntry: JournalEntry = {
-      ...entry,
-      id: newId,
-    }
+        ...entry,
+        id: newId,
+      }
 
       const newData = {
         ...state.journalEntriesByYear,
@@ -69,17 +72,19 @@ export const useJournalStore = create<JournalStore>((set) => ({
       }
       return saveAndReturn(newData)
     }),
-// 編集処理
+  // 編集処理
   updateEntry: (year, id, updatedEntry) =>
     set((state) => {
       const yearEntries = state.journalEntriesByYear[year] ?? []
       const newData = {
         ...state.journalEntriesByYear,
-        [year]: yearEntries.map((entry) => (entry.id === id ? updatedEntry : entry)),
+        [year]: yearEntries.map((entry) =>
+          entry.id === id ? updatedEntry : entry,
+        ),
       }
       return saveAndReturn(newData)
     }),
-// 削除処理
+  // 削除処理
   deleteEntry: (year, id) =>
     set((state) => {
       const yearEntries = state.journalEntriesByYear[year] ?? []
@@ -89,10 +94,12 @@ export const useJournalStore = create<JournalStore>((set) => ({
       }
       return saveAndReturn(newData)
     }),
-    
-      replaceCarryOverEntries: (year, entries) =>
+
+  replaceCarryOverEntries: (year, entries) =>
     set((state) => {
-      const kept = (state.journalEntriesByYear[year] ?? []).filter((e) => !e.isCarryOver)
+      const kept = (state.journalEntriesByYear[year] ?? []).filter(
+        (e) => !e.isCarryOver,
+      )
       let nextId = Math.max(0, ...kept.map((e) => e.id)) + 1
       const added = entries.map((e) => ({ ...e, id: nextId++ }))
 

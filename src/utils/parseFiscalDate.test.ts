@@ -15,9 +15,6 @@ describe("getCalendarYear", () => {
   })
 })
 
-
-
-
 describe("parseFiscalDate", () => {
   it("年をまたぐ日付を、正しい年の Date にする", () => {
     expect(parseFiscalDate("03/31", 2026, 4)).toEqual(new Date(2027, 2, 31))

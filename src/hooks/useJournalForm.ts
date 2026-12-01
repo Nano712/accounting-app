@@ -33,11 +33,8 @@ export function useJournalForm() {
   const [dateError, setDateError] = useState(false)
   const [description, setDescription] = useState("")
   const [rows, setRows] = useState<FormRow[]>(createEmptyRows)
-// 
-  const updateRow = (
-    index: number,
-    updated: Partial<FormRow>
-  ) => {
+  //
+  const updateRow = (index: number, updated: Partial<FormRow>) => {
     const newRows = [...rows]
 
     newRows[index] = {
@@ -48,15 +45,9 @@ export function useJournalForm() {
     setRows(newRows)
   }
 
-  const totalDebit = rows.reduce(
-    (sum, row) => sum + row.debitAmount,
-    0
-  )
+  const totalDebit = rows.reduce((sum, row) => sum + row.debitAmount, 0)
 
-  const totalCredit = rows.reduce(
-    (sum, row) => sum + row.creditAmount,
-    0
-  )
+  const totalCredit = rows.reduce((sum, row) => sum + row.creditAmount, 0)
 
   return {
     date,
