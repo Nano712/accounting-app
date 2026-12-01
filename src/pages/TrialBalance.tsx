@@ -19,6 +19,7 @@ import type { JournalEntry } from "@/data/JournalEntry"
 import { useJournalStore } from "@/store/useJournalStore"
 import { useYearStore } from "@/store/useYearStore"
 import { sumLines } from "@/utils/sumLines"
+import { filterEntriesByMonth } from "@/utils/filterEntriesByMonth"
 
 const accountGroups = [
   { name: "資産", accounts: assetAccounts },
@@ -66,9 +67,7 @@ const TrialBalanceRow = ({
         {balanceOf(carryOverEntries).toLocaleString("ja-JP")}
       </TableCell>
       {months.map((month) => {
-        const monthly = normalEntries.filter(
-          (entry) => entry.date.getMonth() + 1 === month,
-        )
+        const monthly = filterEntriesByMonth(normalEntries, month)
         return (
           <TableCell key={month} className="text-right last:pr-4">
             {balanceOf(monthly).toLocaleString("ja-JP")}
