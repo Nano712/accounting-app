@@ -65,19 +65,19 @@ export const Ledger = () => {
 
   const ledgerRows = accountTitle
     ? filteredEntries.flatMap((entry) => {
-        const row = toLedgerRow(entry, accountTitle.code)
-        return row ? [{ entry, row }] : []
-      })
+      const row = toLedgerRow(entry, accountTitle.code)
+      return row ? [{ entry, row }] : []
+    })
     : []
 
   const openingBalance =
     accountTitle && selectedMonth !== null
       ? getBalanceBefore(
-          journalEntries,
-          accountTitle.code,
-          selectedMonth,
-          startMonth
-        )
+        journalEntries,
+        accountTitle.code,
+        selectedMonth,
+        startMonth
+      )
       : 0
 
   const isDebitNormal =
@@ -100,21 +100,21 @@ export const Ledger = () => {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-  <div className="w-48">
-    <span className="mb-1 block text-xs text-muted-foreground">勘定科目</span>
-      <AccountCombobox
-          value={accountTitle?.code}
-          onValueChange={setAccountTitle}
-        />
-  </div>
-  <div>
-    <span className="mb-1 block text-xs text-muted-foreground">期間</span>
-       <MonthFilter
-        selectedMonth={selectedMonth}
-        onMonthChange={setSelectedMonth}
-      />
-  </div>
-</div>
+        <div className="w-48">
+          <span className="mb-1 block text-xs text-muted-foreground">勘定科目</span>
+          <AccountCombobox
+            value={accountTitle?.code}
+            onValueChange={setAccountTitle}
+          />
+        </div>
+        <div>
+          <span className="mb-1 block text-xs text-muted-foreground">期間</span>
+          <MonthFilter
+            selectedMonth={selectedMonth}
+            onMonthChange={setSelectedMonth}
+          />
+        </div>
+      </div>
 
       <div className="@container max-h-[70dvh] overflow-auto rounded-md border max-w-5xl">
         <Table className="table-fixed w-full ">
@@ -137,11 +137,11 @@ export const Ledger = () => {
           </TableHeader>
 
           <TableBody>
-            {accountTitle !== null && selectedMonth !== null && (
+            {accountTitle !== null && selectedMonth !== null && selectedMonth !== startMonth && (
               <TableRow>
-                <TableCell className="text-center">繰越</TableCell>
+                <TableCell className="text-center"></TableCell>
                 <TableCell className="hidden lg:table-cell" />
-                <TableCell className="hidden @lg:table-cell" />
+                <TableCell className="hidden @lg:table-cell" >繰越</TableCell>
                 <TableCell />
                 <TableCell />
                 <TableCell className="text-right">
@@ -163,7 +163,7 @@ export const Ledger = () => {
                   {entry.id}
                 </TableCell>
                 <TableCell className="hidden truncate @lg:table-cell">
-                  {row.counterAccount}
+                  {entry.isCarryOver ? "前期繰越" : row.counterAccount}
                 </TableCell>
                 <TableCell className="text-right">
                   {row.side === "debit" ? row.amount.toLocaleString("ja-JP") : ""}
@@ -182,10 +182,15 @@ export const Ledger = () => {
           </TableBody>
         </Table>
         {accountTitle === null && (
-    <p className="py-12 text-center text-sm text-muted-foreground">
-      勘定科目を選択してください
-    </p>
-  )}
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            勘定科目を選択してください
+          </p>
+        )}
+        {accountTitle !== null && ledgerRows.length === 0 && (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            この期間の仕訳はありません
+          </p>
+        )}
       </div>
     </>
   )
