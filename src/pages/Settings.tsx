@@ -11,6 +11,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useJournalStore } from "@/store/useJournalStore";
 import { useYearStore } from "@/store/useYearStore";
 import { toast } from "sonner";
@@ -20,6 +27,7 @@ import {
   readBackupJson,
 } from "@/utils/backupJson";
 import { Download, Upload } from "lucide-react";
+import { createCarryOverEntries } from "@/utils/createCarryOverEntries";
 
 // null: 閉じている / notice: OKのみ / confirm: キャンセルと続行
 type DialogState =
@@ -32,12 +40,18 @@ type DialogState =
       onConfirm: () => void;
     };
 
+
 export const Settings = () => {
   const setStartMonth = useYearStore((state) => state.setStartMonth);
   const startMonth = useYearStore((state) => state.startMonth);
+  const years = useYearStore((state) => state.years);
   const fiscalYear = useYearStore((state) => state.fiscalYear);
-  const setFiscalYear = useYearStore((state) => state.setFiscalYear);
   const restoreSettings = useYearStore((state) => state.restoreSettings);
+
+  const addYear = useYearStore((state) => state.addYear);
+  const replaceCarryOverEntries = useJournalStore(
+    (state) => state.replaceCarryOverEntries,
+  );
 
   const journalEntriesByYear = useJournalStore(
     (state) => state.journalEntriesByYear,
@@ -47,8 +61,8 @@ export const Settings = () => {
   );
 
   const [inputMonth, setInputMonth] = useState(startMonth);
-  const [inputYear, setInputYear] = useState(fiscalYear);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [carryFromYear, setCarryFromYear] = useState(fiscalYear);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,20 +77,6 @@ export const Settings = () => {
     const json = createBackupJson(backup);
     downloadBackupJson(json);
     toast.success("バックアップを作成しました");
-  };
-
-  const handleSaveYear = () => {
-    if (!Number.isInteger(inputYear) || inputYear < 1) {
-      setDialog({
-        kind: "notice",
-        title: "入力エラー",
-        message: "会計年度を正しく入力してください",
-      });
-      return;
-    }
-
-    setFiscalYear(inputYear);
-    toast.success("会計年度を保存しました");
   };
 
   const handleSaveMonth = () => {
@@ -107,6 +107,26 @@ export const Settings = () => {
     });
   };
 
+  const handleCarryOver = () => {
+  const nextYear = carryFromYear + 1;
+  const entries = createCarryOverEntries(
+    journalEntriesByYear[carryFromYear] ?? [],
+    nextYear,
+    startMonth,
+  );
+
+  setDialog({
+    kind: "confirm",
+    title: "年度の繰越",
+    message: `${carryFromYear}年度の期末残高を、${nextYear}年度の期首に繰り越します。${nextYear}年度に前回の繰越仕訳がある場合は、置き換えられます。続行しますか？`,
+    onConfirm: () => {
+      replaceCarryOverEntries(nextYear, entries);
+      addYear(nextYear);
+      toast.success(`${nextYear}年度に繰り越しました`);
+    },
+  });
+};
+
   const handleRestore = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -125,9 +145,12 @@ export const Settings = () => {
           "現在の仕訳データと設定をバックアップの内容で置き換えます。続行しますか？",
         onConfirm: () => {
           replaceAllEntries(backup.journalEntriesByYear);
-          restoreSettings(backup.fiscalYear, backup.startMonth);
+          restoreSettings(
+          backup.fiscalYear,
+          backup.startMonth,
+          Object.keys(backup.journalEntriesByYear).map(Number),
+        );
 
-          setInputYear(backup.fiscalYear);
           setInputMonth(backup.startMonth);
 
           toast.success("バックアップを復元しました");
@@ -144,6 +167,8 @@ export const Settings = () => {
       });
     }
   };
+  
+  
 
   return (
     <>
@@ -152,20 +177,6 @@ export const Settings = () => {
       <div className="mt-4 space-y-4">
         <section>
           <h3>基本設定</h3>
-
-          <div className="mt-2 flex items-center gap-2">
-            <label className="ml-4 w-20 shrink-0">会計年度</label>
-            <Input
-              type="number"
-              min={1}
-              value={inputYear}
-              onChange={(e) => setInputYear(Number(e.target.value))}
-              className="w-32"
-            />
-            <Button className="cursor-pointer" onClick={handleSaveYear}>
-              保存
-            </Button>
-          </div>
 
           <div className="mt-2 flex items-center gap-2">
             <label className="ml-4 w-20 shrink-0">期首月</label>
@@ -179,6 +190,38 @@ export const Settings = () => {
             />
             <Button className="cursor-pointer" onClick={handleSaveMonth}>
               保存
+            </Button>
+          </div>
+        </section>
+
+        <section>
+          <h3>年度の繰越</h3>
+
+          <div className="mt-2 ml-4 flex flex-wrap items-center gap-2">
+            <Select
+              value={String(carryFromYear)}
+              onValueChange={(value) => setCarryFromYear(Number(value))}
+            >
+              <SelectTrigger className="w-32 cursor-pointer">
+                <SelectValue>{carryFromYear}年度</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((year) => (
+                  <SelectItem
+                    key={year}
+                    value={String(year)}
+                    className="cursor-pointer"
+                  >
+                    {year}年度
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span>
+              の期末残高を、{carryFromYear + 1}年度の期首に繰り越します
+            </span>
+            <Button className="cursor-pointer" onClick={handleCarryOver}>
+              繰り越す
             </Button>
           </div>
         </section>

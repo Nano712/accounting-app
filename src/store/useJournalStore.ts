@@ -6,10 +6,10 @@ type JournalStore = {
   addEntry: (year: number, entry: Omit<JournalEntry, "id">) => void
   updateEntry: (year: number, id: number, updatedEntry: JournalEntry) => void
   deleteEntry: (year: number, id: number) => void
-  replaceAllEntries: (
-  entries: Record<number, JournalEntry[]>,
-) => void;
+  replaceAllEntries: (entries: Record<number, JournalEntry[]>) => void
+  replaceCarryOverEntries: (year: number, entries: Omit<JournalEntry, "id">[]) => void
 }
+
 
 const STORAGE_KEY = "journalEntriesByYear"
 
@@ -86,6 +86,19 @@ export const useJournalStore = create<JournalStore>((set) => ({
       const newData = {
         ...state.journalEntriesByYear,
         [year]: yearEntries.filter((entry) => entry.id !== id),
+      }
+      return saveAndReturn(newData)
+    }),
+    
+      replaceCarryOverEntries: (year, entries) =>
+    set((state) => {
+      const kept = (state.journalEntriesByYear[year] ?? []).filter((e) => !e.isCarryOver)
+      let nextId = Math.max(0, ...kept.map((e) => e.id)) + 1
+      const added = entries.map((e) => ({ ...e, id: nextId++ }))
+
+      const newData = {
+        ...state.journalEntriesByYear,
+        [year]: [...added, ...kept],
       }
       return saveAndReturn(newData)
     }),

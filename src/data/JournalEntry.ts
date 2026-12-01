@@ -12,4 +12,5 @@ export type JournalEntry = {
   debitLines: JournalLine[]
   creditLines: JournalLine[]
   description?: string
+  isCarryOver?: boolean
 }

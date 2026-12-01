@@ -29,24 +29,18 @@ const navItems = [
   { to: "/settings", label: "設定" },
 ]
 
-const availableYears = [
-  2025,
-  2026,
-  2027,
-  2028,
-  2029,
-]
-
-
 export const Layout = () => {
   const location = useLocation()
 
   const fiscalYear = useYearStore((state)=>state.fiscalYear);
   const setFiscalYear = useYearStore((state)=>state.setFiscalYear);
   const startMonth = useYearStore((state)=>state.startMonth);
+  const years = useYearStore((state) => state.years);
 
   const endYear = startMonth === 1 ? fiscalYear : fiscalYear + 1
 const endMonth = startMonth === 1 ? 12 : startMonth - 1
+
+
 
   return (
 
@@ -75,7 +69,7 @@ const endMonth = startMonth === 1 ? 12 : startMonth - 1
     <SelectValue>{fiscalYear}年度</SelectValue>
   </SelectTrigger>
   <SelectContent>
-    {availableYears.map((year) => (
+    {years.map((year) => (
       <SelectItem key={year} value={String(year)} className={"cursor-pointer"}>
         {year}年度
       </SelectItem>
