@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { Journal } from "@/pages/Journal"
+import { Journal } from "@/screens/Journal"
 
 export const JournalRoute = () => {
   const isMobile = useIsMobile()
