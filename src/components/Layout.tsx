@@ -1,5 +1,8 @@
-import { useEffect } from "react"
-import { NavLink, Outlet, useLocation } from "react-router-dom"
+"use client"
+
+import { useEffect, type ReactNode } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   Sidebar,
   SidebarContent,
@@ -31,8 +34,8 @@ const navItems = [
   { to: "/settings", label: "設定" },
 ]
 
-export const Layout = () => {
-  const location = useLocation()
+export const Layout = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname()
 
   const fiscalYear = useYearStore((state) => state.fiscalYear)
   const setFiscalYear = useYearStore((state) => state.setFiscalYear)
@@ -61,8 +64,8 @@ export const Layout = () => {
             {navItems.map((item) => (
               <SidebarMenuItem key={item.to}>
                 <SidebarMenuButton
-                  render={<NavLink to={item.to} />}
-                  isActive={location.pathname === item.to}
+                  render={<Link href={item.to} />}
+                  isActive={pathname === item.to}
                 >
                   {item.label}
                 </SidebarMenuButton>
@@ -105,9 +108,7 @@ export const Layout = () => {
             </span>
           </div>
         </header>
-        <main className="p-4">
-          <Outlet />
-        </main>
+        <main className="p-4">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   )

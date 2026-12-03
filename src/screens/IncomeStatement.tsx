@@ -1,3 +1,5 @@
+"use client"
+
 import { Fragment, useState } from "react"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import {

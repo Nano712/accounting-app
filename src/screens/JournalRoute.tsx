@@ -1,10 +1,19 @@
-import { Navigate } from "react-router-dom"
+"use client"
+
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Journal } from "@/screens/Journal"
 
 export const JournalRoute = () => {
   const isMobile = useIsMobile()
-  if (isMobile === undefined) return null
+  const router = useRouter()
 
-  return isMobile ? <Navigate to="/journal/quick" replace /> : <Journal />
+  useEffect(() => {
+    if (isMobile) router.replace("/journal/quick")
+  }, [isMobile, router])
+
+  if (isMobile !== false) return null
+
+  return <Journal />
 }

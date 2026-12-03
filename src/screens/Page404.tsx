@@ -1,9 +1,10 @@
-import { useNavigate } from "react-router-dom"
-import { Button } from "@/components/ui/button"
+"use client"
+
+import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { FileQuestion } from "lucide-react"
 
 export const Page404 = () => {
-  const navigate = useNavigate()
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
       <FileQuestion className="h-12 w-12 text-muted-foreground" />
@@ -20,9 +21,9 @@ export const Page404 = () => {
         URLをご確認いただくか、ホームにお戻りください。
       </p>
 
-      <Button onClick={() => navigate("/")} className="cursor-pointer">
+      <Link href="/" className={buttonVariants()}>
         ホームに戻る
-      </Button>
+      </Link>
     </div>
   )
 }

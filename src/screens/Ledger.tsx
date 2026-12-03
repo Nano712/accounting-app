@@ -1,3 +1,5 @@
+"use client"
+
 import { MonthFilter } from "@/components/MonthFilter"
 import {
   Table,

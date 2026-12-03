@@ -1,3 +1,5 @@
+"use client"
+
 import { JournalRow } from "@/components/JournalRow"
 import { Button } from "@/components/ui/button"
 import { JournalHeader } from "@/components/JournalHeader"
@@ -26,7 +28,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-import { useNavigate, useParams } from "react-router-dom"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { handleJournalKeyDown } from "@/utils/handleJournalKeyDown"
 
@@ -56,11 +58,11 @@ export const JournalEdit = () => {
     setDescription,
   }
 
-  const navigate = useNavigate()
+  const router = useRouter()
   const fiscalYear = useYearStore((state) => state.fiscalYear)
   const updateEntry = useJournalStore((state) => state.updateEntry)
 
-  const { id } = useParams()
+  const { id } = useParams<{ id: string }>()
 
   // バリデーションと保存
   const validation = useJournalValidation({
@@ -144,6 +146,9 @@ export const JournalEdit = () => {
       className: "!bg-green-500 !text-white",
     })
 
+    router.back()
+  }
+
   const handleConfirmDelete = () => {
     setIsDeleteConfirmed(true)
     setIsDeleteDialogOpen(false)
@@ -157,8 +162,9 @@ export const JournalEdit = () => {
     toast.success("仕訳を削除しました", {
       className: "!bg-green-500 !text-white",
     })
-  }
 
+    router.push("/journal/list")
+  }
   return (
     <>
       <JournalHeader />

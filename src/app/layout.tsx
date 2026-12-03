@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import "@/index.css"
 import "@/App.css"
+import { Layout } from "@/components/Layout"
+import { Toaster } from "@/components/ui/sonner"
 
 export const metadata: Metadata = {
   title: "会計アプリ",
@@ -14,7 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body>
+        <Layout>{children}</Layout>
+        <Toaster position="top-right" theme="light" />
+      </body>
     </html>
   )
 }

@@ -1,3 +1,5 @@
+"use client"
+
 import { MonthFilter } from "@/components/MonthFilter"
 import {
   Table,
@@ -12,7 +14,7 @@ import { useYearStore } from "@/store/useYearStore"
 import { Button } from "@/components/ui/button"
 
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useRouter } from "next/navigation"
 
 export const JournalList = () => {
   const fiscalYear = useYearStore((state) => state.fiscalYear)
@@ -31,9 +33,9 @@ export const JournalList = () => {
           (entry) => entry.date.getMonth() + 1 === selectedMonth,
         )
   // 編集処理
-  const navigate = useNavigate()
+  const router = useRouter()
   const handleEdit = (id: number) => {
-    navigate(`/journal/edit/${id}`)
+    router.push(`/journal/edit/${id}`)
   }
 
   return (
