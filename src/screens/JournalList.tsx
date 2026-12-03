@@ -110,7 +110,7 @@ export const JournalList = () => {
                 <TableCell className="hidden @3xl:table-cell">
                   {entry.description}
                 </TableCell>
-                <TableCell className="hidden md:table-cell">
+                <TableCell className="hidden @2xl:table-cell">
                   {!entry.isCarryOver && (
                     <Button
                       className="cursor-pointer"
