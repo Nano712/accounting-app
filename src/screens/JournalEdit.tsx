@@ -105,7 +105,7 @@ export const JournalEdit = () => {
     }
 
     setRows(formRows)
-  }, [entry])
+  }, [entry, setDate, setDescription, setRows])
 
   // 削除処理
   const deleteEntry = useJournalStore((state) => state.deleteEntry)
