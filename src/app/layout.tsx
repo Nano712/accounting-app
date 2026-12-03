@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import "@/index.css"
-import "@/App.css"
+
 import { Layout } from "@/components/Layout"
 import { Toaster } from "@/components/ui/sonner"
 
