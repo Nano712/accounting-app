@@ -13,7 +13,7 @@ export const JournalRoute = () => {
     if (isMobile) router.replace("/journal/quick")
   }, [isMobile, router])
 
-  if (isMobile !== false) return null
+  if (isMobile) return null
 
   return <Journal />
 }
