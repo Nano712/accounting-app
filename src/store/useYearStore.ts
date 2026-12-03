@@ -4,6 +4,8 @@ type FiscalYear = {
   fiscalYear: number
   startMonth: number
   years: number[]
+  hydrated: boolean
+  hydrate: () => void
   setFiscalYear: (fiscalYear: number) => void
   setStartMonth: (startMonth: number) => void
   addYear: (year: number) => void
@@ -13,6 +15,9 @@ type FiscalYear = {
     years: number[],
   ) => void
 }
+
+const DEFAULT_FISCAL_YEAR = 2026
+const DEFAULT_START_MONTH = 1
 
 const sortUnique = (years: number[]) =>
   [...new Set(years)].sort((a, b) => a - b)
@@ -33,12 +38,26 @@ const saveYears = (years: number[]) => {
   localStorage.setItem("years", JSON.stringify(years))
 }
 
-const initialFiscalYear = Number(localStorage.getItem("fiscalYear") ?? "2026")
-
 export const useYearStore = create<FiscalYear>((set, get) => ({
-  fiscalYear: initialFiscalYear,
-  startMonth: Number(localStorage.getItem("startMonth") ?? "1"),
-  years: loadYears(initialFiscalYear),
+  fiscalYear: DEFAULT_FISCAL_YEAR,
+  startMonth: DEFAULT_START_MONTH,
+  years: [DEFAULT_FISCAL_YEAR],
+  hydrated: false,
+
+  hydrate: () => {
+    const fiscalYear = Number(
+      localStorage.getItem("fiscalYear") ?? DEFAULT_FISCAL_YEAR,
+    )
+    const startMonth = Number(
+      localStorage.getItem("startMonth") ?? DEFAULT_START_MONTH,
+    )
+    set({
+      fiscalYear,
+      startMonth,
+      years: loadYears(fiscalYear),
+      hydrated: true,
+    })
+  },
 
   setFiscalYear: (fiscalYear) => {
     localStorage.setItem("fiscalYear", String(fiscalYear))

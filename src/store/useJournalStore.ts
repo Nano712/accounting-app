@@ -3,6 +3,8 @@ import type { JournalEntry } from "@/data/JournalEntry"
 
 type JournalStore = {
   journalEntriesByYear: Record<number, JournalEntry[]>
+  hydrated: boolean
+  hydrate: () => void
   addEntry: (year: number, entry: Omit<JournalEntry, "id">) => void
   updateEntry: (year: number, id: number, updatedEntry: JournalEntry) => void
   deleteEntry: (year: number, id: number) => void
@@ -52,9 +54,14 @@ const saveAndReturn = (newData: Record<number, JournalEntry[]>) => {
 }
 
 export const useJournalStore = create<JournalStore>((set) => ({
+  journalEntriesByYear: {},
+  hydrated: false,
+
+  hydrate: () =>
+    set({ journalEntriesByYear: loadFromStorage(), hydrated: true }),
+
   replaceAllEntries: (entries) => set(() => saveAndReturn(entries)),
 
-  journalEntriesByYear: loadFromStorage(),
   // 保存処理
   addEntry: (year, entry) =>
     set((state) => {

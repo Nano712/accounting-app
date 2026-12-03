@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { NavLink, Outlet, useLocation } from "react-router-dom"
 import {
   Sidebar,
@@ -17,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useYearStore } from "@/store/useYearStore"
+import { useJournalStore } from "@/store/useJournalStore"
 
 const navItems = [
   { to: "/", label: "ホーム" },
@@ -37,10 +39,21 @@ export const Layout = () => {
   const startMonth = useYearStore((state) => state.startMonth)
   const years = useYearStore((state) => state.years)
 
+  const yearHydrated = useYearStore((state) => state.hydrated)
+  const journalHydrated = useJournalStore((state) => state.hydrated)
+
+  useEffect(() => {
+    useYearStore.getState().hydrate()
+    useJournalStore.getState().hydrate()
+  }, [])
+
   const endYear = startMonth === 1 ? fiscalYear : fiscalYear + 1
   const endMonth = startMonth === 1 ? 12 : startMonth - 1
 
+  if (!yearHydrated || !journalHydrated) return null
+
   return (
+    // ここから下はそのまま
     <SidebarProvider>
       <Sidebar>
         <SidebarContent>
