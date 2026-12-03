@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog"
 
 import { useNavigate, useParams } from "react-router-dom"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { handleJournalKeyDown } from "@/utils/handleJournalKeyDown"
 
 const EMPTY_ENTRIES: JournalEntry[] = []
@@ -108,12 +108,8 @@ export const JournalEdit = () => {
   // 削除処理
   const deleteEntry = useJournalStore((state) => state.deleteEntry)
 
-  if (!id) {
-    toast.error("仕訳IDを取得できませんでした", {
-      className: "!bg-red-500 !text-white",
-    })
-    return null
-  }
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isDeleteConfirmed, setIsDeleteConfirmed] = useState(false)
 
   if (!entry) {
     return (
@@ -148,12 +144,19 @@ export const JournalEdit = () => {
       className: "!bg-green-500 !text-white",
     })
 
-    navigate(-1)
+  const handleConfirmDelete = () => {
+    setIsDeleteConfirmed(true)
+    setIsDeleteDialogOpen(false)
   }
 
-  const handleDelete = (id: number) => {
-    deleteEntry(fiscalYear, id)
-    navigate("/journal/list")
+  const handleDeleteDialogChangeComplete = (open: boolean) => {
+    if (open || !isDeleteConfirmed) return
+
+    deleteEntry(fiscalYear, entry.id)
+
+    toast.success("仕訳を削除しました", {
+      className: "!bg-green-500 !text-white",
+    })
   }
 
   return (
@@ -181,7 +184,11 @@ export const JournalEdit = () => {
       </div>
 
       <div className="mt-3 flex max-w-5xl items-center justify-between">
-        <AlertDialog>
+        <AlertDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          onOpenChangeComplete={handleDeleteDialogChangeComplete}
+        >
           <AlertDialogTrigger
             render={<Button variant="destructive" className="cursor-pointer" />}
           >
@@ -203,7 +210,7 @@ export const JournalEdit = () => {
               </AlertDialogCancel>
 
               <AlertDialogAction
-                onClick={() => handleDelete(entry.id)}
+                onClick={handleConfirmDelete}
                 className={"cursor-pointer"}
               >
                 削除
