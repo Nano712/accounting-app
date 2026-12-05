@@ -32,7 +32,7 @@
 
 ## 使用技術
 
-React / TypeScript / Vite / Zustand / Tailwind CSS / shadcn/ui / React Router / date-fns / Vitest / Prettier / Vercel
+React / TypeScript / Next.js（App Router） / Zustand / Tailwind CSS / shadcn/ui / date-fns / Vitest / Prettier / Vercel
 
 ## 設計の判断
 
@@ -43,6 +43,8 @@ React / TypeScript / Vite / Zustand / Tailwind CSS / shadcn/ui / React Router / 
 - **画面幅の判定は、置かれた場所の幅を基準にした**: サイドバーの開閉で表の幅が変わるため、画面幅ではなくコンテナクエリで列を出し分けています。
 - **繰越は科目ごとの仕訳にした**: 資産・負債ごとに、相手科目を元入金とした仕訳を作ります。翌年度の元入金は、仕訳を合計すると自然に「資産 − 負債」になります。
 - **計算の関数に単体テストを付けた**: 年度をまたぐ日付の判定、保存データへの変換、集計、繰越仕訳の作成をVitestでテストしています。
+- **Vite + React Router から Next.js の App Router へ段階的に移行した**: まず既存のアプリを Next.js 上でそのまま動かし、動作を確かめてからルーティングをフォルダ構成に置き換えました。
+- **保存データの読み込みを画面の表示後に行う**: localStorage はブラウザにしかないため、ストアは空の状態で作り、画面の表示後に読み込みます。読み込みが終わるまでは画面を表示せず、読み込み前の空のデータで保存して上書きすることを防いでいます。
 
 ## 仕様
 
@@ -56,6 +58,7 @@ React / TypeScript / Vite / Zustand / Tailwind CSS / shadcn/ui / React Router / 
 - 金額は整数で入力します(取り消し仕訳のため、マイナスも入力できます)。
 - スマートフォンでは仕訳の入力・編集を想定せず、閲覧を中心にしています。
 - localStorage やバックアップを手で編集した場合の動作は対象外です。
+- 前期繰越は、設定画面の「年度の繰越」で作成します。
 
 ## 今後の改善予定
 
@@ -64,7 +67,7 @@ React / TypeScript / Vite / Zustand / Tailwind CSS / shadcn/ui / React Router / 
 - スマートフォン向けの簡易仕訳(現在は準備中ページに遷移)
 - 一覧の並び替え(日付順 / 仕訳No順)
 - 仕訳の複製
-- Next.js(App Router)への移行と、データベースでの管理
+- データベースでの管理とログイン機能(Server Component でのデータ取得)
 
 ## 既知の不具合
 
@@ -77,12 +80,10 @@ npm install
 npm run dev
 ```
 
+http://localhost:3000 を開きます。
+
 テストとビルドの確認:
 
 ```bash
 npm run check
 ```
-
-## 開発について
-
-要件定義・設計方針は自分で検討し、実装時の技術的な問題解決やコードレビューにAIを活用しました。提案されたコードは内容を確認し、アプリの設計方針に合わせて取捨選択・修正しています。
