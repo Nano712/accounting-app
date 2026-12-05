@@ -15,8 +15,12 @@ import { Button } from "@/components/ui/button"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { sortEntries, SortKey } from "@/utils/sortEntries"
+import { ArrowUpDown } from "lucide-react"
 
 export const JournalList = () => {
+  const [sortKey, setSortKey] = useState<SortKey>("date")
+
   const fiscalYear = useYearStore((state) => state.fiscalYear)
   const journalEntriesByYear = useJournalStore(
     (state) => state.journalEntriesByYear,
@@ -38,14 +42,38 @@ export const JournalList = () => {
     router.push(`/journal/edit/${id}`)
   }
 
+  const sortedEntries = sortEntries(filteredEntries, sortKey)
+
+  const handleSortChange = () => {
+    setSortKey(sortKey === "id" ? "date" : "id")
+  }
+
+  const getSortLabel = () => (sortKey === "id" ? "仕訳No" : "日付")
+
   return (
     <>
-      <div className="mb-4">
-        <span className="mb-1 block text-xs text-muted-foreground">期間</span>
-        <MonthFilter
-          selectedMonth={selectedMonth}
-          onMonthChange={setSelectedMonth}
-        />
+      <div className="mb-4 flex items-end gap-4 max-w-5xl">
+        <div className="min-w-0 flex-1">
+          <span className="mb-1 block text-xs text-muted-foreground">期間</span>
+          <MonthFilter
+            selectedMonth={selectedMonth}
+            onMonthChange={setSelectedMonth}
+          />
+        </div>
+
+        <div className="shrink-0">
+          <span className="mb-1 block text-xs text-muted-foreground">
+            並び順
+          </span>
+          <Button
+            variant="outline"
+            className="w-28 cursor-pointer"
+            onClick={handleSortChange}
+          >
+            <ArrowUpDown />
+            {getSortLabel()}
+          </Button>
+        </div>
       </div>
 
       <div className="@container max-h-[70dvh] overflow-auto rounded-md border  max-w-5xl">
@@ -70,7 +98,7 @@ export const JournalList = () => {
           </TableHeader>
 
           <TableBody>
-            {filteredEntries.map((entry) => (
+            {sortedEntries.map((entry) => (
               <TableRow key={entry.id} className="text-center">
                 <TableCell className="hidden  @4xl:table-cell">
                   {entry.id}
