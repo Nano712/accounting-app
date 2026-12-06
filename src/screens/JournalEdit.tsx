@@ -27,10 +27,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { handleJournalKeyDown } from "@/utils/handleJournalKeyDown"
+import { isSameDay } from "date-fns"
 
 const EMPTY_ENTRIES: JournalEntry[] = []
 
@@ -113,6 +113,10 @@ export const JournalEdit = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isDeleteConfirmed, setIsDeleteConfirmed] = useState(false)
 
+  const addEntry = useJournalStore((state) => state.addEntry)
+  const [isSameDateDialogOpen, setIsSameDateDialogOpen] = useState(false)
+  const [isSameDateConfirmed, setIsSameDateConfirmed] = useState(false)
+
   if (!entry) {
     return (
       <p className=" font-bold tracking-tight text-muted-foreground">
@@ -147,6 +151,45 @@ export const JournalEdit = () => {
     })
 
     router.back()
+  }
+
+  const saveAsNew = () => {
+    const newEntry = buildJournalEntry({
+      date: date!,
+      rows,
+      description,
+    })
+
+    addEntry(fiscalYear, newEntry)
+
+    toast.success("新しい仕訳として保存しました", {
+      className: "!bg-green-500 !text-white",
+    })
+
+    router.back()
+  }
+
+  const handleClickSaveAsNew = () => {
+    if (!validation.validate()) return
+
+    if (isSameDay(date!, entry.date)) {
+      setIsSameDateDialogOpen(true)
+      return
+    }
+
+    saveAsNew()
+  }
+
+  const handleSameDateConfirm = () => {
+    setIsSameDateConfirmed(true)
+    setIsSameDateDialogOpen(false)
+  }
+
+  const handleSameDateDialogChangeComplete = (open: boolean) => {
+    if (open || !isSameDateConfirmed) return
+
+    setIsSameDateConfirmed(false)
+    saveAsNew()
   }
 
   const handleConfirmDelete = () => {
@@ -226,6 +269,13 @@ export const JournalEdit = () => {
         </AlertDialog>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleClickSaveAsNew}
+          >
+            新規として保存
+          </Button>
           <span className="text-sm text-muted-foreground">
             (Ctrl / Cmd + S)
           </span>
@@ -234,6 +284,31 @@ export const JournalEdit = () => {
           </Button>
         </div>
       </div>
+      <AlertDialog
+        open={isSameDateDialogOpen}
+        onOpenChange={setIsSameDateDialogOpen}
+        onOpenChangeComplete={handleSameDateDialogChangeComplete}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>元の仕訳と同じ日付です</AlertDialogTitle>
+            <AlertDialogDescription>
+              このまま保存すると、複製前の仕訳と同じ日付で保存されます。新しい仕訳として保存しますか？
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              キャンセル
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="cursor-pointer"
+              onClick={handleSameDateConfirm}
+            >
+              保存する
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }
